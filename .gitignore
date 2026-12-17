@@ -1,0 +1,59 @@
+
+# ==============================
+# Environment variables / Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# ==============================
+# Node.js
+# ==============================
+node_modules/
+node-api/dist/
+node-api/coverage/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==============================
+# Go
+# ==============================
+go-api/*.exe
+go-api/*.test
+go-api/*.out
+go-api/bin/
+
+# ==============================
+# PostgreSQL
+# ==============================
+postgres_data/
+pgdata/
+
+# ==============================
+# Docker
+# ==============================
+*.log
+
+# ==============================
+# IDE / Editors
+# ==============================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ==============================
+# Operating System
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# Temporary files
+# ==============================
+*.tmp
+*.temp

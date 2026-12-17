@@ -1,0 +1,18 @@
+services:
+  node-api:
+    build: ./node-api
+    container_name: node-api
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+
+  go-api:
+    build: ./go-api
+    container_name: go-api
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_API_URL: http://node-api:3001
+    depends_on:
+      - node-api
+    restart: unless-stopped
