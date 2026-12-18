@@ -28,10 +28,12 @@ func main(){
 	// #region Initialization of class
 	userRepository := repositories.NewUserRepository(database)
 	refreshTokenRepository := repositories.NewRefreshTokenRepository(database)
+	matrixHistoryRepository := repositories.NewMatrixHistoryRepository(database)
 
 	authService := services.NewAuthService(userRepository, refreshTokenRepository, jwtSecret)
 
 	authHandler := handlers.NewAuthHandler(authService)
+	matrixHandler := handlers.NewMatrixHandler(matrixHistoryRepository) 
 	// #endregion
 
 	app := fiber.New()
@@ -45,6 +47,6 @@ func main(){
 	app.Post("/auth/login", authHandler.Login)
 	app.Post("/process-matrix", 
 			middleware.AuthMiddleware(jwtSecret),
-			handlers.ProcessMatrix)
+			matrixHandler.ProcessMatrix)
 	log.Fatal(app.Listen(":3000"))
 }
