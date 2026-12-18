@@ -26,6 +26,11 @@ func main(){
 	}
 	defer database.Close()
 
+	allowedOrigins := os.Getenv("CORS_ALLOWED_ORIGINS")
+	if allowedOrigins == "" {
+		allowedOrigins = "http://localhost:5173"
+	}
+
 	// #region Initialization of class
 	userRepository := repositories.NewUserRepository(database)
 	refreshTokenRepository := repositories.NewRefreshTokenRepository(database)
@@ -39,7 +44,7 @@ func main(){
 
 	app := fiber.New()
 	app.Use(cors.New(cors.Config{
-		AllowOrigins: "http://localhost:5173",
+		AllowOrigins: allowedOrigins,
 		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
 		AllowMethods: "GET, POST, OPTIONS",
 	}))
