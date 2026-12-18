@@ -4,6 +4,8 @@ services:
     container_name: node-api
     ports:
       - "3001:3001"
+    environment:
+      NODE_SERVICE_TOKEN: ${NODE_SERVICE_TOKEN}
     restart: unless-stopped
 
   go-api:
@@ -13,6 +15,7 @@ services:
       - "3000:3000"
     environment:
       NODE_API_URL: ${NODE_API_URL}
+      NODE_SERVICE_TOKEN: ${NODE_SERVICE_TOKEN}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB}

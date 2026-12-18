@@ -1,5 +1,6 @@
 import express from "express";
 import { processMatrix } from "./controllers/matrixController";
+import { serviceAuth } from "./middlewares/serviceAuth";
 
 const app = express();
 
@@ -11,6 +12,6 @@ app.get("/", (_req, res) => {
   });
 });
 
-app.post("/statistics", processMatrix);
+app.post("/statistics", serviceAuth, processMatrix);
 
 export default app;

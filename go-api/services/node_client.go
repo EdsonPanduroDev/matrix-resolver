@@ -3,6 +3,7 @@ package services
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -48,7 +49,13 @@ func SendMatricesToNode(q, r [][]float64) (*NodeResponse, error){
 		return nil, err
 	}
 
+	serviceToken := os.Getenv("NODE_SERVICE_TOKEN")
+	if serviceToken == "" {
+		return nil, errors.New("NODE_SERVICE_TOKEN no está configurado")
+	}
+
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Service-Token", serviceToken)
 
 	client := &http.Client{
 		Timeout: 5 * time.Second,
