@@ -125,6 +125,17 @@ func (service *AuthService) Login(request models.LoginRequest) (models.LoginResp
 
 }
 
+func (service *AuthService) Logout(refreshToken string) error {
+	if refreshToken == "" {
+        return repositories.ErrInvalidRefreshToken
+    }
+
+	tokenHashBytes := sha256.Sum256([]byte(refreshToken))
+    tokenHash := hex.EncodeToString(tokenHashBytes[:])
+
+	return service.refreshTokenRepository.Revoke(tokenHash)
+}
+
 
 func (service *AuthService) generateToken(userID int64)(string, error){
 	now := time.Now()

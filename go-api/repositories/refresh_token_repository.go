@@ -33,3 +33,20 @@ func (repository *RefreshTokenRepository) CreateRefreshToken(userID int64, token
 
 	return err
 }
+
+func (repository *RefreshTokenRepository) Revoke(tokenHash string) error {
+	query := `
+        UPDATE refresh_tokens
+        SET revoked_at = CURRENT_TIMESTAMP
+        WHERE token_hash = $1
+          AND revoked_at IS NULL
+    `
+
+    _, err := repository.database.Exec(
+        context.Background(),
+        query,
+        tokenHash,
+    )
+
+    return err
+}

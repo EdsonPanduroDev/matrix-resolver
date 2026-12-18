@@ -23,3 +23,7 @@ type LoginResponse struct {
 	ExpiresIn    int64  `json:"expires_in"`
 	User         User   `json:"user"`
 }
+
+type RefreshTokenRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}

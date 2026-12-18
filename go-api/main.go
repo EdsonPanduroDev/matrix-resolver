@@ -11,6 +11,7 @@ import (
 	"technical-challenge/go-api/services"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
 )
 
 func main(){
@@ -37,14 +38,20 @@ func main(){
 	// #endregion
 
 	app := fiber.New()
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: "http://localhost:5173",
+		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
+		AllowMethods: "GET, POST, OPTIONS",
+	}))
+	
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
 			"message": "API Go",
 		})
 	})
-
 	app.Post("/auth/register", authHandler.Register)
 	app.Post("/auth/login", authHandler.Login)
+	app.Post("/auth/logout", authHandler.Logout)
 	app.Post("/process-matrix", 
 			middleware.AuthMiddleware(jwtSecret),
 			matrixHandler.ProcessMatrix)

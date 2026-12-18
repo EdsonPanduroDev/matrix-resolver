@@ -95,3 +95,24 @@ func (handler *AuthHandler) Login(c *fiber.Ctx) error{
 
 	return c.Status(fiber.StatusOK).JSON(response)
 }
+
+func (handler * AuthHandler) Logout(c *fiber.Ctx) error {
+	var request models.RefreshTokenRequest
+
+	if err := c.BodyParser(&request); err != nil {
+        return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+            "error": "JSON inválido",
+        })
+    }
+
+	err := handler.authService.Logout(request.RefreshToken)
+	if err != nil {
+        return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+            "error": "Error al cerrar sesión",
+        })
+    }
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+        "message": "Sesión cerrada correctamente",
+    })
+}

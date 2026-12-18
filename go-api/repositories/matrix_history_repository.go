@@ -3,9 +3,12 @@ package repositories
 import (
 	"context"
 	"encoding/json"
+	"errors"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+var ErrInvalidRefreshToken = errors.New("refresh token inválido")
 
 type MatrixHistoryRepository struct {
 	database *pgxpool.Pool
