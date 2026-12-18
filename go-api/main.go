@@ -6,6 +6,7 @@ import (
 
 	"technical-challenge/go-api/config"
 	"technical-challenge/go-api/handlers"
+	"technical-challenge/go-api/middleware"
 	"technical-challenge/go-api/repositories"
 	"technical-challenge/go-api/services"
 
@@ -42,6 +43,8 @@ func main(){
 
 	app.Post("/auth/register", authHandler.Register)
 	app.Post("/auth/login", authHandler.Login)
-	app.Post("/process-matrix", handlers.ProcessMatrix)
+	app.Post("/process-matrix", 
+			middleware.AuthMiddleware(jwtSecret),
+			handlers.ProcessMatrix)
 	log.Fatal(app.Listen(":3000"))
 }
