@@ -4,11 +4,11 @@ Sistema de procesamiento de matrices compuesto por dos APIs independientes y una
 
 ## Demo
 
-- **Aplicación web:** http://3.142.53.123
-- **Go API:** http://3.142.53.123:3000 (acceso restringido por IP)
-- **Node API:** http://3.142.53.123:3001 (acceso restringido por IP)
+- **Aplicación web:** http://3.142.136.226
+- **Go API:** http://3.142.136.226:3000 (acceso restringido por IP)
+- **Node API:** http://3.142.136.226:3001 (acceso restringido por IP)
 
-> Desplegado en AWS EC2 mediante Docker Compose. La dirección IP puede cambiar y lo actualizaré cuando sea necesario.
+> Desplegado en AWS EC2 mediante Docker Compose. La dirección IP puede cambiar por lo cual diariamente estará encendido de 9am a 6pm.
 
 ## Arquitectura
 
@@ -163,9 +163,9 @@ PostgreSQL no está expuesto públicamente.
 
 ### Acceso a la aplicación
 
-- Frontend: `http://3.142.53.123`
-- Go API: `http://3.142.53.123:3000`
-- Node API: `http://3.142.53.123:3001`
+- Frontend: `http://3.142.136.226`
+- Go API: `http://3.142.136.226:3000`
+- Node API: `http://3.142.136.226:3001`
 
 Los puertos 3000 y 3001 están restringidos a la IP autorizada en el Security Group de AWS.
 
@@ -301,15 +301,6 @@ Los puertos 3000 y 3001 están restringidos a la IP autorizada en el Security Gr
 ```
 
 El endpoint de procesamiento requiere autenticación mediante JWT.
-
-### Ejemplo de acceso desde Postman
-
-```http
-POST http://3.142.53.123:3000/auth/login
-Content-Type: application/json
-```
-
-Para ejecutar las solicitudes se deben utilizar los cuerpos JSON definidos por cada endpoint.
 
 ## Funcionalidades
 
