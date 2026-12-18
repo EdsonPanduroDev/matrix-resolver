@@ -2,14 +2,21 @@ package main
 
 import (
 	"log"
+	"os"
 
 	"technical-challenge/go-api/config"
 	"technical-challenge/go-api/handlers"
+	"technical-challenge/go-api/repositories"
+	"technical-challenge/go-api/services"
 
 	"github.com/gofiber/fiber/v2"
 )
 
 func main(){
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+        log.Fatal("JWT_SECRET no está configurado")
+    }
 
 	database,err := config.ConnectToDatabase()
 	if err != nil{
@@ -17,12 +24,22 @@ func main(){
 	}
 	defer database.Close()
 
+	// #region Initialization of class
+	userRepository := repositories.NewUserRepository(database)
+	refreshTokenRepository := repositories.NewRefreshTokenRepository(database)
+
+	authService := services.NewAuthService(userRepository, refreshTokenRepository, jwtSecret)
+
+	authHandler := handlers.NewAuthHandler(authService)
+	// #endregion
+
 	app := fiber.New()
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
 			"message": "API Go",
 		})
 	})
+	app.Post("/auth/register", authHandler.Register)
 	app.Post("/process-matrix", handlers.ProcessMatrix)
 	log.Fatal(app.Listen(":3000"))
 }
