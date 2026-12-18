@@ -2,25 +2,31 @@
 
 Sistema de procesamiento de matrices compuesto por dos APIs independientes y una aplicación frontend. Permite registrar usuarios, autenticarse, procesar matrices mediante factorización QR y obtener estadísticas de los resultados.
 
-## Arquitectura
+## Demo
 
-El proyecto está compuesto por los siguientes servicios:
+- **Aplicación web:** http://3.142.53.123
+- **Go API:** http://3.142.53.123:3000
+- **Node API:** http://3.142.53.123:3001 (acceso restringido por IP)
+
+> Desplegado en AWS EC2 mediante Docker Compose. La dirección IP puede cambiar si no se utiliza una Elastic IP.
+
+## Arquitectura
 
 | Servicio | Tecnología | Responsabilidad |
 |---|---|---|
-| Frontend | React + TypeScript + Vite | Interfaz de usuario y visualización de resultados |
-| Go API | Go + Fiber | Validación, rotación de matrices, factorización QR y orquestación |
-| Node API | Node.js + Express + TypeScript | Cálculo de estadísticas de matrices |
-| Base de datos | PostgreSQL | Persistencia de usuarios, refresh tokens e historial |
-| Infraestructura | Docker + Docker Compose + Nginx | Contenedorización, ejecución y proxy inverso |
+| Frontend | React + TypeScript + Vite | Interfaz de usuario y visualización |
+| Go API | Go + Fiber | Validación, rotación, factorización QR y orquestación |
+| Node API | Node.js + Express + TypeScript | Cálculo de estadísticas |
+| Base de datos | PostgreSQL 17 | Usuarios, refresh tokens e historial |
+| Infraestructura | Docker + Docker Compose + Nginx | Contenedorización y proxy inverso |
 
 ### Flujo de procesamiento
 
 1. El usuario inicia sesión desde el frontend.
 2. El frontend envía una matriz a la API Go.
-3. Go valida la matriz y realiza su rotación de 90 grados en sentido horario.
+3. Go valida la matriz y realiza su rotación de 90° en sentido horario.
 4. Go calcula la factorización QR.
-5. Go envía las matrices Q y R a la API Node.js.
+5. Go envía las matrices Q y R a Node.js.
 6. Node.js calcula las estadísticas de ambas matrices.
 7. Go consolida los resultados y responde al frontend.
 8. El frontend presenta las matrices y sus estadísticas.
@@ -39,11 +45,12 @@ El proyecto está compuesto por los siguientes servicios:
 - Docker
 - Docker Compose
 - Nginx
+- AWS EC2
 
 ## Estructura del proyecto
 
 ```text
-technical-challenge/
+matrix-resolver/
 ├── go-api/
 │   ├── config/
 │   ├── handlers/
@@ -52,24 +59,21 @@ technical-challenge/
 │   ├── repositories/
 │   ├── services/
 │   └── main.go
-│
 ├── node-api/
 │   └── src/
 │       ├── controllers/
 │       ├── services/
 │       ├── routes/
 │       └── index.ts
-│
 ├── frontend/
 │   ├── src/
 │   ├── Dockerfile
 │   ├── nginx.conf
 │   └── package.json
-│
 ├── database/
 │   └── migrations/
-│
 ├── docker-compose.yml
+├── .env.example
 └── README.md
 ```
 
@@ -77,14 +81,26 @@ technical-challenge/
 
 - Docker
 - Docker Compose
+- Git
 
 Para ejecutar los servicios individualmente también se necesitan Go, Node.js y PostgreSQL.
 
 ## Configuración
 
-Crear un archivo `.env` en la raíz del proyecto tomando como referencia `.env.example`.
+Clonar el repositorio:
 
-Variables necesarias:
+```bash
+git clone https://github.com/EdsonPanduroDev/matrix-resolver.git
+cd matrix-resolver
+```
+
+Crear el archivo `.env` tomando como referencia `.env.example`:
+
+```bash
+cp .env.example .env
+```
+
+Configurar las variables de entorno:
 
 ```env
 NODE_API_URL=http://node-api:3001
@@ -97,40 +113,61 @@ POSTGRES_PORT=5432
 JWT_SECRET=change_me
 NODE_SERVICE_TOKEN=change_me
 
-CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8080
+CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
 
-Los valores anteriores son ejemplos. No utilizar credenciales de ejemplo en producción.
+Los valores anteriores son ejemplos. Generar credenciales seguras para cada entorno y no publicar el archivo `.env`.
 
 ## Ejecución con Docker
 
-Desde la raíz del proyecto:
+Construir e iniciar los servicios:
 
 ```bash
-docker compose up --build -d
+docker compose up -d --build
 ```
 
-Comprobar el estado de los servicios:
+Comprobar el estado:
 
 ```bash
 docker compose ps
 ```
 
-Consultar los logs:
+Consultar logs:
 
 ```bash
 docker compose logs -f
 ```
 
-Para detener los servicios:
+Detener los servicios:
 
 ```bash
 docker compose down
 ```
 
-La aplicación frontend estará disponible en:
+## Despliegue en AWS EC2
 
-http://localhost:8080
+La aplicación está desplegada en una instancia EC2 con Amazon Linux 2023.
+
+Servicios publicados:
+
+| Servicio | Puerto | Acceso |
+|---|---:|---|
+| Frontend / Nginx | 80 | Público |
+| Go API | 3000 | Restringido por IP |
+| Node API | 3001 | Restringido por IP |
+| PostgreSQL | 5432 | Red interna Docker |
+
+El frontend utiliza Nginx como proxy inverso para comunicarse con Go. Las APIs Go y Node se comunican mediante la red interna de Docker.
+
+PostgreSQL no está expuesto públicamente.
+
+### Acceso a la aplicación
+
+- Frontend: `http://3.142.53.123`
+- Go API: `http://3.142.53.123:3000`
+- Node API: `http://3.142.53.123:3001`
+
+Los puertos 3000 y 3001 están restringidos a la IP autorizada en el Security Group de AWS.
 
 ## Endpoints principales
 
@@ -138,7 +175,7 @@ http://localhost:8080
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| POST | `/auth/register` | Registrar un usuario |
+| POST | `/auth/register` | Registrar usuario |
 | POST | `/auth/login` | Iniciar sesión |
 | POST | `/auth/refresh` | Renovar tokens |
 | POST | `/auth/logout` | Revocar refresh token |
@@ -147,9 +184,18 @@ http://localhost:8080
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| POST | `/process-matrix` | Procesar una matriz y obtener los resultados |
+| POST | `/process-matrix` | Procesar matriz y obtener resultados |
 
 El endpoint de procesamiento requiere autenticación mediante JWT.
+
+### Ejemplo de acceso desde Postman
+
+```http
+POST http://3.142.53.123:3000/auth/login
+Content-Type: application/json
+```
+
+Para ejecutar las solicitudes se deben utilizar los cuerpos JSON definidos por cada endpoint.
 
 ## Funcionalidades
 
@@ -163,10 +209,11 @@ El endpoint de procesamiento requiere autenticación mediante JWT.
 - Cálculo de estadísticas de las matrices Q y R.
 - Visualización de matrices y estadísticas.
 - Persistencia de datos en PostgreSQL.
+- Historial de operaciones.
 
 ## Pruebas
 
-Para ejecutar las pruebas de Node.js:
+Pruebas de Node.js:
 
 ```bash
 cd node-api
@@ -174,9 +221,13 @@ npm install
 npm test
 ```
 
-Las pruebas de Go pueden ejecutarse con:
+Pruebas de Go:
 
 ```bash
 cd go-api
 go test ./...
 ```
+
+---
+
+**Desarrollado con Go, Node.js, React y PostgreSQL.**
