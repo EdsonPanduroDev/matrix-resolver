@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"strings"
 	"technical-challenge/go-api/models"
 	"technical-challenge/go-api/repositories"
 	"technical-challenge/go-api/services"
@@ -19,7 +20,7 @@ func NewAuthHandler(authService *services.AuthService) *AuthHandler {
 	}
 }
 
-func (handler *AuthHandler) Register(c * fiber.Ctx) error {
+func (handler *AuthHandler) Register(c *fiber.Ctx) error {
 	var request struct {
 		Name string `json:"name"`
 		Email string `json:"email"`
@@ -62,4 +63,35 @@ func (handler *AuthHandler) Register(c * fiber.Ctx) error {
 		"message": "Usuario registrado exitosamente",
 		"user": user,
 	})
+}
+
+func (handler *AuthHandler) Login(c *fiber.Ctx) error{
+	var request models.LoginRequest
+
+	if err := c.BodyParser(&request); err != nil{
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "JSON inválido",
+		})
+	}
+
+	if strings.TrimSpace(request.Email) == "" || request.Password == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Correo y contraseña son obligatorios",
+		})
+	}
+
+	response, err := handler.authService.Login(request)
+	if err != nil {
+		if errors.Is(err, services.ErrInvalidCredentials){
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+				"error": "Correo o contraseña incorrectos",
+			})
+		}
+
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error":"Error al iniciar sesión",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(response)
 }

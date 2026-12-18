@@ -39,7 +39,9 @@ func main(){
 			"message": "API Go",
 		})
 	})
+
 	app.Post("/auth/register", authHandler.Register)
+	app.Post("/auth/login", authHandler.Login)
 	app.Post("/process-matrix", handlers.ProcessMatrix)
 	log.Fatal(app.Listen(":3000"))
 }
