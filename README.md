@@ -5,10 +5,10 @@ Sistema de procesamiento de matrices compuesto por dos APIs independientes y una
 ## Demo
 
 - **Aplicación web:** http://3.142.53.123
-- **Go API:** http://3.142.53.123:3000
-- **Node API:** http://3.142.53.123:3001 (acceso restringido por IP en las APIs)
+- **Go API:** http://3.142.53.123:3000 (acceso restringido por IP)
+- **Node API:** http://3.142.53.123:3001 (acceso restringido por IP)
 
-> Desplegado en AWS EC2 mediante Docker Compose. La dirección IP puede cambiar y lo actualizaré cuando se dé el caso.
+> Desplegado en AWS EC2 mediante Docker Compose. La dirección IP puede cambiar y lo actualizaré cuando sea necesario.
 
 ## Arquitectura
 
@@ -33,18 +33,18 @@ Sistema de procesamiento de matrices compuesto por dos APIs independientes y una
 
 ## Tecnologías utilizadas
 
-- Go
-- Fiber
-- Gonum
-- Node.js
-- Express
-- TypeScript
-- React
-- Vite
-- PostgreSQL
-- Docker
-- Docker Compose
-- Nginx
+- Go (go1.27.5 windows/amd64)
+- Fiber (v2.52.16)
+- Gonum (v0.17.0)
+- Node.js (v22.16.0)
+- Express (v5.3.0)
+- TypeScript (v5.9.3)
+- React (v19.3.1)
+- Vite (v8.4.4)
+- PostgreSQL (17)
+- Docker (v29.10.2)
+- Docker Compose (v5.8.1)
+- Nginx (v1.31.11)
 - AWS EC2
 
 ## Estructura del proyecto
@@ -173,18 +173,132 @@ Los puertos 3000 y 3001 están restringidos a la IP autorizada en el Security Gr
 
 ### Autenticación — Go API
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| POST | `/auth/register` | Registrar usuario |
-| POST | `/auth/login` | Iniciar sesión |
-| POST | `/auth/refresh` | Renovar tokens |
-| POST | `/auth/logout` | Revocar refresh token |
+#### 1. Registrar usuario
+
+**POST** `/auth/register`
+
+**Request**
+```json
+{
+  "name": "Usuario de prueba",
+  "email": "prueba@gmail.com",
+  "password": "prueba123456"
+}
+```
+
+**Response**
+```json
+{
+  "message": "Usuario registrado exitosamente",
+  "user": {
+    "id": 2,
+    "name": "Usuario de prueba",
+    "email": "prueba@gmail.com"
+  }
+}
+```
+
+#### 2. Iniciar sesión
+
+**POST** `/auth/login`
+
+**Request**
+```json
+{
+  "email": "prueba@gmail.com",
+  "password": "prueba123456"
+}
+```
+
+**Response**
+```json
+{
+  "access_token": "ACCESS_TOKEN",
+  "refresh_token": "REFRESH_TOKEN",
+  "token_type": "Bearer",
+  "expires_in": 900,
+  "user": {
+    "id": 2,
+    "name": "Usuario de prueba",
+    "email": "prueba@gmail.com"
+  }
+}
+```
+
+#### 3. Cerrar sesión
+
+**POST** `/auth/logout`
+
+**Request**
+```json
+{
+  "refresh_token": "REFRESH_TOKEN"
+}
+```
+
+**Response**
+```json
+{
+  "message": "Sesión cerrada correctamente"
+}
+```
 
 ### Procesamiento — Go API
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| POST | `/process-matrix` | Procesar matriz y obtener resultados |
+#### 4. Procesar matriz
+
+**POST** `/process-matrix`
+
+**Request**
+```json
+{
+  "matrix": [
+    [1, 2, 3],
+    [4, 5, 6]
+  ]
+}
+```
+
+**Response**
+```json
+{
+  "originalMatrix": [
+    [1, 2, 3],
+    [4, 5, 6]
+  ],
+  "qMatrix": [
+    [-0.4558423058385517, 0.7909115788387004, 0.40824829046386213],
+    [-0.5698028822981895, 0.09304842103984617, -0.8164965809277263],
+    [-0.6837634587578275, -0.6048147367590059, 0.40824829046386346]
+  ],
+  "rMatrix": [
+    [-8.774964387392124, -3.6467384467084125],
+    [0, -0.8374357893586251],
+    [0, 0]
+  ],
+  "rotatedMatrix": [
+    [4, 1],
+    [5, 2],
+    [6, 3]
+  ],
+  "statistics": {
+    "q_statistics": {
+      "average": -0.15891815375278096,
+      "isDiagonal": false,
+      "maximum": 0.7909115788387004,
+      "minimum": -0.8164965809277263,
+      "sum": -1.4302633837750287
+    },
+    "r_statistics": {
+      "average": -2.2098564372431935,
+      "isDiagonal": false,
+      "maximum": 0,
+      "minimum": -8.774964387392124,
+      "sum": -13.259138623459162
+    }
+  }
+}
+```
 
 El endpoint de procesamiento requiere autenticación mediante JWT.
 
