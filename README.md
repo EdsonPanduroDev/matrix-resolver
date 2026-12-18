@@ -1,4 +1,4 @@
-# Matrix Processing API
+# Matrix Resolver API
 
 Sistema de procesamiento de matrices compuesto por dos APIs independientes y una aplicación frontend. Permite registrar usuarios, autenticarse, procesar matrices mediante factorización QR y obtener estadísticas de los resultados.
 
@@ -6,9 +6,9 @@ Sistema de procesamiento de matrices compuesto por dos APIs independientes y una
 
 - **Aplicación web:** http://3.142.53.123
 - **Go API:** http://3.142.53.123:3000
-- **Node API:** http://3.142.53.123:3001 (acceso restringido por IP)
+- **Node API:** http://3.142.53.123:3001 (acceso restringido por IP en las APIs)
 
-> Desplegado en AWS EC2 mediante Docker Compose. La dirección IP puede cambiar si no se utiliza una Elastic IP.
+> Desplegado en AWS EC2 mediante Docker Compose. La dirección IP puede cambiar y lo actualizaré cuando se dé el caso.
 
 ## Arquitectura
 
@@ -83,7 +83,7 @@ matrix-resolver/
 - Docker Compose
 - Git
 
-Para ejecutar los servicios individualmente también se necesitan Go, Node.js y PostgreSQL.
+Para ejecutar los servicios individualmente, en local, también se necesitan Go, Node.js y PostgreSQL.
 
 ## Configuración
 
@@ -116,7 +116,7 @@ NODE_SERVICE_TOKEN=change_me
 CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
 
-Los valores anteriores son ejemplos. Generar credenciales seguras para cada entorno y no publicar el archivo `.env`.
+Los valores anteriores son ejemplos. Generar credenciales seguras, el `.env` no se subirá igualmente.
 
 ## Ejecución con Docker
 
